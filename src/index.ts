@@ -8,3 +8,4 @@ export { checkCanonical } from "./checks/canonical.js";
 export { parseSitemap, checkSitemapAlternates } from "./checks/sitemap.js";
 export { checkLocaleConsistency } from "./checks/localeConsistency.js";
 export { isValidBcp47, isRtlLang } from "./utils/bcp47.js";
+export { generatePrompt } from "./prompt.js";

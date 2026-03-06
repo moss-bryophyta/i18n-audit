@@ -2,6 +2,7 @@
 import { Command } from "commander";
 import chalk from "chalk";
 import { audit } from "./auditor.js";
+import { generatePrompt } from "./prompt.js";
 import type { Severity, PageAudit } from "./types.js";
 
 const ICONS: Record<Severity, string> = {
@@ -30,7 +31,9 @@ const program = new Command()
   .argument("<url>", "URL to audit")
   .option("-p, --max-pages <n>", "Maximum pages to audit", "10")
   .option("--no-sitemap", "Skip sitemap crawling")
-  .action(async (url: string, opts: { maxPages: string; sitemap: boolean }) => {
+  .option("--prompt", "Generate an LLM prompt based on audit findings")
+  .option("--json", "Output raw JSON report")
+  .action(async (url: string, opts: { maxPages: string; sitemap: boolean; prompt: boolean; json: boolean }) => {
     if (!/^https?:\/\//.test(url)) url = `https://${url}`;
 
     console.log(chalk.bold(`\n🌐 i18n SEO Audit: ${url}\n`) + chalk.dim("─".repeat(60)));
@@ -41,20 +44,27 @@ const program = new Command()
         followSitemap: opts.sitemap,
       });
 
-      for (const page of report.pages) {
-        printPage(page);
-      }
+      if (opts.json) {
+        console.log(JSON.stringify(report, null, 2));
+      } else if (opts.prompt) {
+        const prompt = generatePrompt(report);
+        console.log(prompt);
+      } else {
+        for (const page of report.pages) {
+          printPage(page);
+        }
 
-      console.log(chalk.dim("\n" + "─".repeat(60)));
-      console.log(
-        chalk.bold("Summary: ") +
-          chalk.green(`${report.summary.pass} passed`) +
-          chalk.dim(" · ") +
-          chalk.yellow(`${report.summary.warn} warnings`) +
-          chalk.dim(" · ") +
-          chalk.red(`${report.summary.fail} failed`)
-      );
-      console.log();
+        console.log(chalk.dim("\n" + "─".repeat(60)));
+        console.log(
+          chalk.bold("Summary: ") +
+            chalk.green(`${report.summary.pass} passed`) +
+            chalk.dim(" · ") +
+            chalk.yellow(`${report.summary.warn} warnings`) +
+            chalk.dim(" · ") +
+            chalk.red(`${report.summary.fail} failed`)
+        );
+        console.log();
+      }
 
       process.exit(report.summary.fail > 0 ? 1 : 0);
     } catch (err) {
