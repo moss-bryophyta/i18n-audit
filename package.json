@@ -1,0 +1,32 @@
+{
+  "name": "i18n-audit",
+  "version": "1.0.0",
+  "description": "Audit websites for internationalization SEO best practices",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "i18n-audit": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["i18n", "seo", "audit", "hreflang", "internationalization", "localization"],
+  "author": "moss-bryophyta",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "cheerio": "^1.0.0",
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "files": ["dist"],
+  "engines": {
+    "node": ">=18"
+  }
+}
